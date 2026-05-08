@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Employer Dashboard – FlexlanceIT</title>
+<link rel="stylesheet" href="styles.css"/>
+<style>
+.dash-page{padding:90px 0 4rem;position:relative;z-index:1;}
+.dash-layout{display:grid;grid-template-columns:260px 1fr;gap:1.5rem;align-items:start;}
+.dash-sidebar{position:sticky;top:86px;background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--border-radius-lg);padding:1.5rem;backdrop-filter:blur(20px);}
+.emp-info{text-align:center;margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--glass-border);}
+.emp-avatar{width:72px;height:72px;border-radius:50%;background:var(--gradient-main);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:white;margin:0 auto 0.75rem;border:3px solid rgba(108,99,255,0.4);}
+.emp-name{font-weight:700;font-size:1rem;}
+.emp-company{font-size:0.82rem;color:var(--text-muted);}
+.dash-nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font-size:0.88rem;font-weight:500;color:var(--text-secondary);text-decoration:none;transition:var(--transition);cursor:pointer;margin-bottom:2px;}
+.dash-nav a:hover,.dash-nav a.active{background:rgba(108,99,255,0.15);color:var(--primary-light);}
+.dash-section{display:none;}.dash-section.active{display:block;}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;}
+.stat-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--border-radius);padding:1.25rem;text-align:center;backdrop-filter:blur(20px);}
+.stat-num{font-size:2rem;font-weight:800;background:var(--gradient-main);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stat-lbl{font-size:0.78rem;color:var(--text-muted);margin-top:2px;}
+.panel{background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--border-radius-lg);padding:1.75rem;backdrop-filter:blur(20px);margin-bottom:1.5rem;}
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;}
+.panel-header h2{font-size:1.1rem;font-weight:700;}
+.job-row{background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:var(--border-radius);padding:1.1rem 1.25rem;margin-bottom:0.75rem;display:flex;align-items:center;gap:1rem;transition:var(--transition);}
+.job-row:hover{background:var(--glass-hover);}
+.job-row-info{flex:1;}
+.job-row-title{font-weight:600;font-size:0.95rem;}
+.job-row-meta{font-size:0.78rem;color:var(--text-muted);margin-top:2px;}
+.job-row-actions{display:flex;gap:0.5rem;}
+/* POST JOB */
+.loc-row{display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;}
+.loc-row input,.loc-row select{flex:1;}
+.custom-field-row{display:flex;gap:0.5rem;align-items:center;margin-bottom:0.5rem;}
+.applicant-card{background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:var(--border-radius);padding:1rem 1.25rem;margin-bottom:0.75rem;display:flex;align-items:center;gap:1rem;transition:var(--transition);}
+.applicant-card:hover{background:var(--glass-hover);}
+.applicant-card .av{width:44px;height:44px;border-radius:50%;background:var(--gradient-main);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:white;flex-shrink:0;}
+/* Status badge colours */
+.status-pending{background:rgba(255,209,102,0.15);color:#ffd166;border:1px solid rgba(255,209,102,0.35);}
+.status-reviewed{background:rgba(108,99,255,0.15);color:var(--primary-light);border:1px solid rgba(108,99,255,0.35);}
+.status-shortlisted{background:rgba(0,212,170,0.15);color:var(--secondary);border:1px solid rgba(0,212,170,0.35);}
+.status-interview{background:rgba(96,180,212,0.15);color:#60b4d4;border:1px solid rgba(96,180,212,0.35);}
+.status-rejected{background:rgba(255,101,132,0.15);color:var(--accent);border:1px solid rgba(255,101,132,0.35);}
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:0.72rem;font-weight:700;letter-spacing:0.03em;white-space:nowrap;}
+/* Status select styled */
+/* Candidate cards */
+.candidate-card{background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:var(--border-radius);padding:1.25rem;margin-bottom:0.75rem;display:flex;align-items:flex-start;gap:1rem;transition:var(--transition);}
+.candidate-card:hover{background:var(--glass-hover);border-color:rgba(108,99,255,0.35);}
+.candidate-card .av{width:48px;height:48px;border-radius:50%;background:var(--gradient-main);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;color:white;flex-shrink:0;overflow:hidden;}
+.candidate-card .av img{width:100%;height:100%;object-fit:cover;}
+.cand-name{font-weight:700;font-size:0.95rem;margin-bottom:2px;}
+.cand-meta{font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;}
+.cand-search{display:flex;gap:0.75rem;margin-bottom:1.25rem;flex-wrap:wrap;}
+.cand-search input,.cand-search select{flex:1;min-width:160px;}
+.cand-count{font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem;}
+/* Task form custom fields */
+.cf-row{display:flex;gap:0.6rem;align-items:center;margin-bottom:0.6rem;}
+.cf-row input{flex:1;}
+.cf-remove{background:none;border:1px solid var(--glass-border);color:var(--text-muted);border-radius:6px;padding:6px 10px;cursor:pointer;font-size:0.82rem;transition:var(--transition);flex-shrink:0;}
+.cf-remove:hover{background:rgba(255,101,132,0.15);color:var(--accent);border-color:var(--accent);}
+.add-field-btn{display:flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--primary-light);background:rgba(108,99,255,0.1);border:1px dashed rgba(108,99,255,0.35);padding:8px 14px;border-radius:8px;cursor:pointer;transition:var(--transition);margin-top:4px;}
+.add-field-btn:hover{background:rgba(108,99,255,0.2);}
+.status-select{font-size:0.78rem;padding:5px 8px;width:140px;border-radius:8px;}
+@media(max-width:900px){.dash-layout{grid-template-columns:1fr;}.dash-sidebar{position:static;}.stats-grid{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<div class="bg-mesh"><div class="bg-orb"></div></div>
+<nav class="navbar">
+  <a href="index.html" class="nav-brand"><div class="nav-logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="white" stroke-width="1.2" opacity="0.9"/><ellipse cx="12" cy="12" rx="4.5" ry="10" stroke="white" stroke-width="0.9" opacity="0.65"/><line x1="2" y1="12" x2="22" y2="12" stroke="white" stroke-width="0.9" opacity="0.55"/><path d="M3.5 7.5 Q12 6 20.5 7.5" stroke="white" stroke-width="0.8" opacity="0.45" fill="none"/><path d="M3.5 16.5 Q12 18 20.5 16.5" stroke="white" stroke-width="0.8" opacity="0.45" fill="none"/><circle cx="12" cy="2" r="1.8" fill="white"/><circle cx="21" cy="7.5" r="1.8" fill="white"/><circle cx="21" cy="16.5" r="1.8" fill="white"/><circle cx="12" cy="22" r="1.8" fill="white"/><circle cx="3" cy="16.5" r="1.8" fill="white"/><circle cx="3" cy="7.5" r="1.8" fill="white"/><line x1="12" y1="2" x2="21" y2="7.5" stroke="white" stroke-width="0.8" opacity="0.85"/><line x1="21" y1="7.5" x2="21" y2="16.5" stroke="white" stroke-width="0.8" opacity="0.85"/><line x1="21" y1="16.5" x2="12" y2="22" stroke="white" stroke-width="0.8" opacity="0.85"/><line x1="12" y1="22" x2="3" y2="16.5" stroke="white" stroke-width="0.8" opacity="0.85"/><line x1="3" y1="16.5" x2="3" y2="7.5" stroke="white" stroke-width="0.8" opacity="0.85"/><line x1="3" y1="7.5" x2="12" y2="2" stroke="white" stroke-width="0.8" opacity="0.85"/></svg></div><span class="nav-brand-text">FlexlanceIT</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html#find-jobs">Find Jobs</a></li>
+    <li><a href="#" onclick="showSection('candidates');return false;">Find Candidates</a></li>
+  </ul>
+  <div class="nav-actions" id="nav-actions"></div>
+</nav>
+
+<div class="dash-page">
+  <div class="container">
+    <div class="dash-layout">
+      <!-- SIDEBAR -->
+      <aside class="dash-sidebar">
+        <div class="emp-info">
+          <div class="emp-avatar" id="empAvatar">?</div>
+          <div class="emp-name" id="empName">Loading…</div>
+          <div class="emp-company" id="empCompany"></div>
+        </div>
+        <nav class="dash-nav">
+          <a onclick="showSection('overview')" class="active" id="nav-overview">📊 Overview</a>
+          <a onclick="showSection('post')" id="nav-post">➕ Post a Job</a>
+          <a onclick="showSection('task')" id="nav-task">📌 Post a Task</a>
+          <a onclick="showSection('jobs')" id="nav-jobs">📋 My Job Posts</a>
+          <a onclick="showSection('applicants')" id="nav-applicants">👥 Applicants</a>
+        </nav>
+      </aside>
+
+      <!-- MAIN -->
+      <main>
+        <!-- OVERVIEW -->
+        <div class="dash-section active" id="sec-overview">
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-num" id="statJobs">0</div><div class="stat-lbl">Active Jobs</div></div>
+            <div class="stat-card"><div class="stat-num" id="statApps">0</div><div class="stat-lbl">Total Applicants</div></div>
+            <div class="stat-card"><div class="stat-num" id="statPositions">0</div><div class="stat-lbl">Open Positions</div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><h2>📋 Recent Job Posts</h2><button class="btn btn-primary btn-sm" onclick="showSection('post');document.getElementById('nav-post').classList.add('active')">+ Post New Job</button></div>
+            <div id="overviewJobs"></div>
+          </div>
+        </div>
+
+        <!-- POST JOB -->
+        <div class="dash-section" id="sec-post">
+          <div class="panel">
+            <div class="panel-header"><h2>➕ Post a New Job</h2></div>
+            <div id="postAlertBox"></div>
+            <form id="postJobForm" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Position Title <span>*</span></label>
+                  <input type="text" id="jp-title" class="form-control" placeholder="e.g. IT Support Specialist"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Number of Positions</label>
+                  <input type="number" id="jp-numPositions" class="form-control" value="1" min="1" max="999"/>
+                </div>
+              </div>
+
+              <!-- LOCATIONS (up to 5) -->
+              <div class="form-group">
+                <label class="form-label" style="display:flex;align-items:center;justify-content:space-between;">
+                  Locations (up to 5)
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="addLocationRow()">+ Add Location</button>
+                </label>
+                <div id="locationsContainer">
+                  <div class="loc-row">
+                    <input type="text" class="form-control loc-city" placeholder="City"/>
+                    <select class="form-control loc-country">
+                      <option value="">Country</option>
+                      <option>United Kingdom</option><option>Ireland</option><option>United States</option>
+                      <option>Canada</option><option>Australia</option><option>Germany</option>
+                      <option>France</option><option>Netherlands</option><option>Spain</option><option>Other</option>
+                    </select>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="removeLocRow(this)" style="flex-shrink:0">✕</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Job Type <span>*</span></label>
+                  <select id="jp-jobType" class="form-control">
+                    <option value="">Select type</option>
+                    <option>Full Time</option><option>Part Time</option>
+                    <option>Freelance</option><option>Contract</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Pay Rate Type <span>*</span></label>
+                  <select id="jp-payRateType" class="form-control">
+                    <option value="">Select rate</option>
+                    <option>Hourly</option><option>Half Day</option><option>Full Day</option>
+                    <option>Weekly</option><option>Bi-weekly</option><option>Monthly</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Pay Amount</label>
+                  <input type="text" id="jp-payAmount" class="form-control" placeholder="e.g. £3,000 – £5,000"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Duration</label>
+                  <input type="text" id="jp-duration" class="form-control" placeholder="e.g. 6 months / Permanent"/>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Skills Required</label>
+                <div class="tags-input-wrap" id="jpSkillsWrap">
+                  <input type="text" id="jpSkillsInput" class="tags-input" placeholder="Type skill & press Enter…"/>
+                </div>
+                <input type="hidden" id="jp-skills"/>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Work Authorization</label>
+                <input type="text" id="jp-workAuth" class="form-control" placeholder="e.g. UK Right to Work required, Visa Sponsorship Available"/>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" style="display:flex;align-items:center;justify-content:space-between;">
+                  <span>Remote Available?</span>
+                  <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:400;">
+                    <input type="checkbox" id="jp-remote" style="width:16px;height:16px;accent-color:var(--primary);"> Yes
+                  </label>
+                </label>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Job Description <span>*</span></label>
+                <textarea id="jp-description" class="form-control" style="min-height:200px;" placeholder="Describe the role, responsibilities, requirements, and benefits…"></textarea>
+              </div>
+
+              <!-- CUSTOM FIELDS -->
+              <div class="form-group">
+                <label class="form-label" style="display:flex;align-items:center;justify-content:space-between;">
+                  Custom Fields
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="addJobCustomField()">+ Add Field</button>
+                </label>
+                <div id="jpCustomFields"></div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-block" id="postBtn">🚀 Post Job</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- MY JOBS -->
+        <div class="dash-section" id="sec-jobs">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>📋 My Job Posts</h2>
+              <button class="btn btn-primary btn-sm" onclick="showSection('post')">+ New Post</button>
+            </div>
+            <div id="myJobsList"></div>
+          </div>
+        </div>
+
+        <!-- APPLICANTS -->
+        <div class="dash-section" id="sec-applicants">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>👥 All Applicants</h2>
+              <select id="filterJobSelect" class="form-control" style="max-width:240px;" onchange="renderApplicants()">
+                <option value="">All Jobs</option>
+              </select>
+            </div>
+            <div id="applicantsList"></div>
+          </div>
+        </div>
+
+        <!-- FIND CANDIDATES -->
+        <div class="dash-section" id="sec-candidates">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>🔍 Find Candidates</h2>
+              <span id="candCount" class="cand-count"></span>
+            </div>
+            <div class="cand-search">
+              <input type="text" id="candSearch" class="form-control" placeholder="🔍 Search by name or skill…" oninput="filterCandidates()" />
+              <select id="candExpFilter" class="form-control" onchange="filterCandidates()">
+                <option value="">All Experience Levels</option>
+                <option>Entry Level (0-1 yrs)</option>
+                <option>Junior (1-3 yrs)</option>
+                <option>Mid-Level (3-5 yrs)</option>
+                <option>Senior (5-8 yrs)</option>
+                <option>Lead / Principal (8+ yrs)</option>
+                <option>Executive</option>
+              </select>
+              <select id="candAuthFilter" class="form-control" onchange="filterCandidates()">
+                <option value="">All Work Authorizations</option>
+                <option>UK Citizen / Settled Status</option>
+                <option>EU Settled Status</option>
+                <option>Skilled Worker Visa</option>
+                <option>Require Sponsorship</option>
+              </select>
+            </div>
+            <div id="candidatesList"></div>
+          </div>
+        </div>
+
+        <!-- POST A TASK -->
+        <div class="dash-section" id="sec-task">
+          <div class="panel">
+            <div class="panel-header"><h2>📌 Post a Task</h2></div>
+            <div id="taskAlertBox"></div>
+            <form id="taskForm" novalidate>
+
+              <div class="form-group">
+                <label class="form-label">Scope of Work <span>*</span></label>
+                <textarea id="taskScope" class="form-control" rows="5"
+                  placeholder="Describe the full scope of work, objectives and deliverables…" style="resize:vertical;"></textarea>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Intervention Date &amp; Time <span>*</span></label>
+                  <input type="datetime-local" id="taskDateTime" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Intervention Address <span>*</span></label>
+                  <input type="text" id="taskAddress" class="form-control"
+                    placeholder="Full site address (street, city, postcode)…" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Equipment on Site</label>
+                  <textarea id="taskEquipment" class="form-control" rows="3"
+                    placeholder="e.g. Forklift, Safety harnesses, Power generator…" style="resize:vertical;"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Tools Required</label>
+                  <textarea id="taskTools" class="form-control" rows="3"
+                    placeholder="e.g. Drill, Multimeter, Allen keys, Ladders…" style="resize:vertical;"></textarea>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Custom Fields
+                  <span style="font-weight:400;color:var(--text-muted);font-size:0.78rem;">&nbsp;— add any extra details</span>
+                </label>
+                <div id="customFieldsList"></div>
+                <button type="button" class="add-field-btn" onclick="addCustomField()">
+                  <span style="font-size:1rem;">+</span> Add Custom Field
+                </button>
+              </div>
+
+              <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+                <button type="button" class="btn btn-ghost btn-block"
+                  onclick="document.getElementById('taskForm').reset();document.getElementById('customFieldsList').innerHTML=''">
+                  Clear Form
+                </button>
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="taskSubmitBtn">
+                  Post Task 🚀
+                </button>
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT JOB MODAL -->
+<div class="modal-overlay hidden" id="editModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h2 class="modal-title">Edit Job Post</h2>
+      <button class="modal-close" onclick="closeEdit()">✕</button>
+    </div>
+    <div id="editModalBody"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+let user, skillsCtrl, editingJobId = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  user = UI.requireAuth('employer');
+  if (!user) return;
+  document.getElementById('empName').textContent = `${user.firstName} ${user.lastName}`;
+  document.getElementById('empCompany').textContent = user.companyName || 'Company';
+  document.getElementById('empAvatar').textContent = UI.initials(`${user.firstName} ${user.lastName}`);
+  skillsCtrl = initTagsInput('jpSkillsWrap','jpSkillsInput','jp-skills');
+  renderOverview();
+  renderMyJobs();
+  renderApplicants();
+});
+
+function showSection(name) {
+  document.querySelectorAll('.dash-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.dash-nav a').forEach(a=>a.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  const navEl = document.getElementById('nav-'+name);
+  if (navEl) navEl.classList.add('active');
+  if (name==='applicants') renderApplicants();
+  if (name==='jobs') renderMyJobs();
+  if (name==='candidates') renderCandidates();
+}
+
+// ---- Custom Fields ----
+function addCustomField() {
+  const list = document.getElementById('customFieldsList');
+  const row = document.createElement('div');
+  row.className = 'cf-row';
+  row.innerHTML = `
+    <input type="text" class="form-control cf-label" placeholder="Field name (e.g. PPE Required)" />
+    <input type="text" class="form-control cf-value" placeholder="Value (e.g. Hard hat, Hi-vis)" />
+    <button type="button" class="cf-remove" onclick="this.closest('.cf-row').remove()" title="Remove field">\u2715</button>
+  `;
+  list.appendChild(row);
+  row.querySelector('.cf-label').focus();
+}
+
+// ---- Task Form Submit ----
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('taskForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const scope    = document.getElementById('taskScope').value.trim();
+    const dateTime = document.getElementById('taskDateTime').value;
+    const address  = document.getElementById('taskAddress').value.trim();
+    const alertBox = document.getElementById('taskAlertBox');
+
+    function taskAlert(msg) {
+      alertBox.innerHTML = `<div class="alert alert-error">${msg}</div>`;
+      setTimeout(() => alertBox.innerHTML = '', 4000);
+    }
+
+    if (!scope)    { taskAlert('Please describe the scope of work.'); return; }
+    if (!dateTime) { taskAlert('Please select an intervention date and time.'); return; }
+    if (!address)  { taskAlert('Please enter the intervention address.'); return; }
+
+    const btn = document.getElementById('taskSubmitBtn');
+    UI.setLoading(btn, true);
+    await new Promise(r => setTimeout(r, 600));
+
+    // Collect custom fields
+    const customFields = [];
+    document.querySelectorAll('#customFieldsList .cf-row').forEach(row => {
+      const label = row.querySelector('.cf-label').value.trim();
+      const value = row.querySelector('.cf-value').value.trim();
+      if (label) customFields.push({ label, value });
+    });
+
+    const task = {
+      id: 't_' + Date.now(),
+      employerId: user.id,
+      employerName: user.companyName || `${user.firstName} ${user.lastName}`,
+      scope,
+      dateTime,
+      address,
+      equipment: document.getElementById('taskEquipment').value.trim(),
+      tools:     document.getElementById('taskTools').value.trim(),
+      customFields,
+      postedAt: new Date().toISOString(),
+      status: 'open',
+    };
+
+    const tasks = JSON.parse(localStorage.getItem('fi_tasks') || '[]');
+    tasks.unshift(task);
+    localStorage.setItem('fi_tasks', JSON.stringify(tasks));
+
+    UI.setLoading(btn, false);
+    UI.toast('Task posted successfully! \ud83c\udf89', 'success');
+    e.target.reset();
+    document.getElementById('customFieldsList').innerHTML = '';
+    alertBox.innerHTML = '';
+  });
+});
+
+function renderCandidates() {
+  const allUsers = DB.getUsers().filter(u => u.role === 'jobseeker');
+  window._allCandidates = allUsers;
+  filterCandidates();
+}
+
+function filterCandidates() {
+  const candidates = window._allCandidates || [];
+  const q     = (document.getElementById('candSearch')?.value || '').toLowerCase();
+  const exp   = document.getElementById('candExpFilter')?.value || '';
+  const auth  = document.getElementById('candAuthFilter')?.value || '';
+
+  const filtered = candidates.filter(c => {
+    const name   = `${c.firstName} ${c.lastName}`.toLowerCase();
+    const skills = (c.skills || []).join(' ').toLowerCase();
+    const pos    = (c.currentPosition || '').toLowerCase();
+    const matchQ = !q || name.includes(q) || skills.includes(q) || pos.includes(q);
+    const matchExp  = !exp  || c.experience === exp;
+    const matchAuth = !auth || c.workAuth === auth;
+    return matchQ && matchExp && matchAuth;
+  });
+
+  const countEl = document.getElementById('candCount');
+  if (countEl) countEl.textContent = `${filtered.length} candidate${filtered.length !== 1 ? 's' : ''} found`;
+
+  const list = document.getElementById('candidatesList');
+  if (!filtered.length) {
+    list.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:2rem">No candidates match your search.</p>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(c => {
+    const name     = `${c.firstName} ${c.lastName}`;
+    const initials = UI.initials(name);
+    const avatar   = c.profilePhoto
+      ? `<img src="${c.profilePhoto}" alt="${name}" />`
+      : initials;
+    const loc      = [c.city, c.country].filter(Boolean).join(', ') || 'Location not set';
+    const skills   = (c.skills || []).slice(0, 6).map(s =>
+      `<span class="skill-tag" style="font-size:0.7rem">${s}</span>`).join('');
+    const langs    = c.languages?.length ? `🌐 ${c.languages.slice(0,3).join(', ')}` : '';
+    return `<div class="candidate-card">
+      <div class="av">${avatar}</div>
+      <div style="flex:1;min-width:0">
+        <div class="cand-name">${name}</div>
+        <div class="cand-meta">
+          ${c.currentPosition ? `💼 ${c.currentPosition} &nbsp;&middot;&nbsp; ` : ''}
+          📍 ${loc}
+          ${c.experience ? ` &nbsp;&middot;&nbsp; ⏳ ${c.experience}` : ''}
+          ${langs ? ` &nbsp;&middot;&nbsp; ${langs}` : ''}
+        </div>
+        ${c.workAuth ? `<div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:6px">📝 ${c.workAuth}</div>` : ''}
+        ${c.salaryExpect ? `<div style="font-size:0.75rem;color:var(--secondary);margin-bottom:6px">💰 ${c.salaryExpect}</div>` : ''}
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">${skills}</div>
+        ${c.about ? `<div style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:8px;line-height:1.5">${c.about.slice(0,120)}${c.about.length>120?'…':''}</div>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex-shrink:0">
+        ${c.cvName ? `<button class="btn btn-ghost btn-sm" onclick="downloadCV('${c.id}')">📄 CV</button>` : ''}
+        ${c.linkedin ? `<a href="${c.linkedin}" target="_blank" class="btn btn-ghost btn-sm">in LinkedIn</a>` : ''}
+        ${c.portfolio ? `<a href="${c.portfolio}" target="_blank" class="btn btn-ghost btn-sm">🌐 Portfolio</a>` : ''}
+        <span class="badge badge-ghost" style="font-size:0.7rem">${c.socialProvider ? c.socialProvider.charAt(0).toUpperCase()+c.socialProvider.slice(1)+' user' : 'Registered'}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderOverview() {
+  const jobs = DB.getJobsByEmployer(user.id);
+  const apps = DB.getApplications().filter(a => jobs.some(j=>j.id===a.jobId));
+  const positions = jobs.reduce((s,j)=>s+(j.numPositions||1),0);
+  document.getElementById('statJobs').textContent = jobs.length;
+  document.getElementById('statApps').textContent = apps.length;
+  document.getElementById('statPositions').textContent = positions;
+  const container = document.getElementById('overviewJobs');
+  if (!jobs.length) { container.innerHTML=`<p style="color:var(--text-muted);text-align:center;padding:1rem">No jobs posted yet. <a href="#" style="color:var(--primary-light)" onclick="showSection('post')">Post your first job →</a></p>`; return; }
+  container.innerHTML = jobs.slice(0,4).map(j=>jobRowHTML(j)).join('');
+}
+
+function renderMyJobs() {
+  const jobs = DB.getJobsByEmployer(user.id);
+  const list = document.getElementById('myJobsList');
+  if (!jobs.length) { list.innerHTML=`<p style="color:var(--text-muted);text-align:center;padding:2rem">No jobs posted yet.</p>`; return; }
+  list.innerHTML = jobs.map(j=>jobRowHTML(j, true)).join('');
+}
+
+function jobRowHTML(job, withActions=false) {
+  const locs = (job.locations||[]).map(l=>l.city).join(', ')||'Remote';
+  const apps = DB.getJobApplications(job.id).length;
+  const actions = withActions ? `
+    <div class="job-row-actions">
+      <button class="btn btn-ghost btn-sm" onclick="viewApplicants('${job.id}')">👥 ${apps}</button>
+      <button class="btn btn-ghost btn-sm" onclick="editJob('${job.id}')">✏ Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteJob('${job.id}')">🗑</button>
+    </div>` : `<span class="badge badge-ghost">👥 ${apps} applied</span>`;
+  return `<div class="job-row">
+    <div style="font-size:1.5rem">💼</div>
+    <div class="job-row-info">
+      <div class="job-row-title">${job.positionTitle}</div>
+      <div class="job-row-meta"><span class="badge ${UI.jobTypeBadge(job.jobType)}" style="font-size:0.72rem">${job.jobType}</span> &nbsp;📍${locs} &nbsp;💰${job.payAmount||'TBD'} &nbsp;${UI.timeAgo(job.postedAt)}</div>
+    </div>
+    ${actions}
+  </div>`;
+}
+
+function deleteJob(id) {
+  if (!confirm('Delete this job post? This cannot be undone.')) return;
+  DB.deleteJob(id);
+  renderMyJobs(); renderOverview();
+  UI.toast('Job deleted.', 'info');
+}
+
+function viewApplicants(jobId) {
+  document.getElementById('filterJobSelect').value = jobId;
+  showSection('applicants');
+  renderApplicants();
+}
+
+function renderApplicants() {
+  const jobs = DB.getJobsByEmployer(user.id);
+  const sel = document.getElementById('filterJobSelect');
+  // Populate filter
+  const currentVal = sel.value;
+  sel.innerHTML = '<option value="">All Jobs</option>' + jobs.map(j=>`<option value="${j.id}" ${currentVal===j.id?'selected':''}>${j.positionTitle}</option>`).join('');
+  sel.value = currentVal;
+
+  let apps = DB.getApplications().filter(a => jobs.some(j=>j.id===a.jobId));
+  if (sel.value) apps = apps.filter(a=>a.jobId===sel.value);
+  const list = document.getElementById('applicantsList');
+  if (!apps.length) { list.innerHTML=`<p style="color:var(--text-muted);text-align:center;padding:2rem">No applicants yet.</p>`; return; }
+  list.innerHTML = apps.map(app => {
+    const appUser = DB.getUserById(app.userId);
+    const job = DB.getJobById(app.jobId);
+    const name = appUser ? `${appUser.firstName} ${appUser.lastName}` : 'Unknown';
+    const initials = UI.initials(name);
+    const STATUSES = [
+      { value:'pending',     label:'Pending',     icon:'⏳' },
+      { value:'reviewed',    label:'Reviewed',    icon:'👁' },
+      { value:'shortlisted', label:'Shortlisted', icon:'⭐' },
+      { value:'interview',   label:'Interview',   icon:'🗓' },
+      { value:'rejected',    label:'Rejected',    icon:'✕'  },
+    ];
+    const statusOptions = STATUSES.map(s =>
+      `<option value="${s.value}" ${app.status===s.value?'selected':''}>${s.label}</option>`
+    ).join('');
+    const cur = STATUSES.find(s => s.value === (app.status||'pending')) || STATUSES[0];
+    const badgeClass = `status-${cur.value}`;
+    return `<div class="applicant-card" id="acard-${app.id}">
+      <div class="av">${initials}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600;font-size:0.92rem;margin-bottom:2px">${name}</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:4px">${appUser?.currentPosition||'Job Seeker'} · <strong>${job?.positionTitle||''}</strong> · ${UI.timeAgo(app.appliedAt)}</div>
+        <span class="status-badge ${badgeClass}" id="sbadge-${app.id}">${cur.icon} ${cur.label}</span>
+        ${appUser?.skills?.length ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">${appUser.skills.slice(0,5).map(s=>`<span class="skill-tag" style="font-size:0.7rem">${s}</span>`).join('')}</div>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex-shrink:0">
+        <select class="form-control status-select" onchange="updateAppStatus('${app.id}',this.value)">${statusOptions}</select>
+        <div style="display:flex;gap:5px">
+          ${appUser?.cvName ? `<button class="btn btn-ghost btn-sm" onclick="downloadCV('${app.userId}')">📄 CV</button>` : ''}
+          ${appUser?.linkedin ? `<a href="${appUser.linkedin}" target="_blank" class="btn btn-ghost btn-sm">in</a>` : ''}
+          ${appUser?.portfolio ? `<a href="${appUser.portfolio}" target="_blank" class="btn btn-ghost btn-sm">🌐</a>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+const STATUS_META = {
+  pending:     { label:'Pending',     icon:'⏳' },
+  reviewed:    { label:'Reviewed',    icon:'👁' },
+  shortlisted: { label:'Shortlisted', icon:'⭐' },
+  interview:   { label:'Interview',   icon:'🗓' },
+  rejected:    { label:'Rejected',    icon:'✕'  },
+};
+
+function updateAppStatus(appId, status) {
+  const apps = DB.getApplications();
+  const idx = apps.findIndex(a=>a.id===appId);
+  if (idx!==-1) { apps[idx].status=status; DB.saveApplications(apps); }
+  // Update badge in-place without re-rendering the whole list
+  const badge = document.getElementById('sbadge-'+appId);
+  if (badge) {
+    const meta = STATUS_META[status] || STATUS_META.pending;
+    badge.className = `status-badge status-${status}`;
+    badge.textContent = `${meta.icon} ${meta.label}`;
+  }
+  UI.toast(`Status set to ${STATUS_META[status]?.label||status}.`, 'success');
+}
+
+function downloadCV(userId) {
+  const u = DB.getUserById(userId);
+  if (!u?.cv) { UI.toast('No CV found.','error'); return; }
+  const a = document.createElement('a');
+  a.href = u.cv; a.download = u.cvName || 'cv.pdf';
+  a.click();
+}
+
+// LOCATIONS
+function addLocationRow() {
+  const container = document.getElementById('locationsContainer');
+  if (container.children.length >= 5) { UI.toast('Maximum 5 locations allowed.','error'); return; }
+  const row = document.createElement('div');
+  row.className = 'loc-row';
+  row.innerHTML = `<input type="text" class="form-control loc-city" placeholder="City"/>
+    <select class="form-control loc-country">
+      <option value="">Country</option>
+      <option>United Kingdom</option><option>Ireland</option><option>United States</option>
+      <option>Canada</option><option>Australia</option><option>Germany</option>
+      <option>France</option><option>Netherlands</option><option>Spain</option><option>Other</option>
+    </select>
+    <button type="button" class="btn btn-danger btn-sm" onclick="removeLocRow(this)" style="flex-shrink:0">✕</button>`;
+  container.appendChild(row);
+}
+function removeLocRow(btn) {
+  const container = document.getElementById('locationsContainer');
+  if (container.children.length > 1) btn.closest('.loc-row').remove();
+}
+
+function getLocations(containerId) {
+  return Array.from(document.querySelectorAll(`#${containerId} .loc-row`)).map(row=>({
+    city: row.querySelector('.loc-city').value.trim(),
+    country: row.querySelector('.loc-country').value
+  })).filter(l=>l.city||l.country);
+}
+
+// CUSTOM FIELDS
+function addJobCustomField(label='',value='') {
+  const row = document.createElement('div');
+  row.className = 'custom-field-row';
+  row.innerHTML = `<input type="text" class="form-control jcf-label" placeholder="Field name" value="${label}" style="max-width:160px"/>
+    <input type="text" class="form-control jcf-value" placeholder="Value" value="${value}"/>
+    <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.custom-field-row').remove()">✕</button>`;
+  document.getElementById('jpCustomFields').appendChild(row);
+}
+
+document.getElementById('postJobForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('postBtn');
+  const title = document.getElementById('jp-title').value.trim();
+  const jobType = document.getElementById('jp-jobType').value;
+  const payRateType = document.getElementById('jp-payRateType').value;
+  const desc = document.getElementById('jp-description').value.trim();
+  if (!title||!jobType||!payRateType||!desc) {
+    document.getElementById('postAlertBox').innerHTML=`<div class="alert alert-error">Please fill in all required fields.</div>`;
+    return;
+  }
+  const customFields = Array.from(document.querySelectorAll('#jpCustomFields .custom-field-row')).map(r=>({
+    label: r.querySelector('.jcf-label').value.trim(),
+    value: r.querySelector('.jcf-value').value.trim()
+  })).filter(f=>f.label);
+
+  UI.setLoading(btn,true);
+  await new Promise(r=>setTimeout(r,500));
+
+  const job = {
+    employerId: user.id,
+    employerName: user.companyName || `${user.firstName} ${user.lastName}`,
+    positionTitle: title,
+    numPositions: parseInt(document.getElementById('jp-numPositions').value)||1,
+    locations: getLocations('locationsContainer'),
+    jobType,
+    payRateType,
+    payAmount: document.getElementById('jp-payAmount').value.trim(),
+    duration: document.getElementById('jp-duration').value.trim(),
+    skills: document.getElementById('jp-skills').value.split(',').filter(Boolean),
+    workAuthorization: document.getElementById('jp-workAuth').value.trim(),
+    remote: document.getElementById('jp-remote').checked,
+    description: desc,
+    customFields,
+  };
+
+  if (editingJobId) {
+    DB.updateJob(editingJobId, job);
+    editingJobId = null;
+    UI.toast('Job updated successfully! ✓','success');
+    closeEdit();
+  } else {
+    DB.addJob(job);
+    UI.toast('Job posted successfully! 🚀','success');
+  }
+  document.getElementById('postJobForm').reset();
+  skillsCtrl.setTags([]);
+  document.getElementById('jpCustomFields').innerHTML='';
+  document.getElementById('locationsContainer').innerHTML=`<div class="loc-row"><input type="text" class="form-control loc-city" placeholder="City"/><select class="form-control loc-country"><option value="">Country</option><option>United Kingdom</option><option>Ireland</option><option>United States</option><option>Canada</option><option>Australia</option><option>Germany</option><option>France</option><option>Other</option></select><button type="button" class="btn btn-danger btn-sm" onclick="removeLocRow(this)" style="flex-shrink:0">✕</button></div>`;
+  document.getElementById('postAlertBox').innerHTML='';
+  UI.setLoading(btn,false);
+  renderOverview(); renderMyJobs();
+  showSection('jobs');
+});
+
+function editJob(id) {
+  const job = DB.getJobById(id);
+  if (!job) return;
+  editingJobId = id;
+  document.getElementById('jp-title').value = job.positionTitle||'';
+  document.getElementById('jp-numPositions').value = job.numPositions||1;
+  document.getElementById('jp-jobType').value = job.jobType||'';
+  document.getElementById('jp-payRateType').value = job.payRateType||'';
+  document.getElementById('jp-payAmount').value = job.payAmount||'';
+  document.getElementById('jp-duration').value = job.duration||'';
+  document.getElementById('jp-workAuth').value = job.workAuthorization||'';
+  document.getElementById('jp-remote').checked = !!job.remote;
+  document.getElementById('jp-description').value = job.description||'';
+  skillsCtrl.setTags(job.skills||[]);
+  // Locations
+  const lc = document.getElementById('locationsContainer');
+  lc.innerHTML='';
+  (job.locations?.length ? job.locations : [{city:'',country:''}]).forEach(l=>{
+    const row=document.createElement('div'); row.className='loc-row';
+    row.innerHTML=`<input type="text" class="form-control loc-city" placeholder="City" value="${l.city||''}"/>
+      <select class="form-control loc-country"><option value="">Country</option><option>United Kingdom</option><option>Ireland</option><option>United States</option><option>Canada</option><option>Australia</option><option>Germany</option><option>France</option><option>Other</option></select>
+      <button type="button" class="btn btn-danger btn-sm" onclick="removeLocRow(this)" style="flex-shrink:0">✕</button>`;
+    lc.appendChild(row);
+    row.querySelector('.loc-country').value=l.country||'';
+  });
+  document.getElementById('jpCustomFields').innerHTML='';
+  (job.customFields||[]).forEach(cf=>addJobCustomField(cf.label,cf.value));
+  document.getElementById('postBtn').textContent='💾 Update Job';
+  showSection('post');
+}
+
+function closeEdit() {
+  editingJobId=null;
+  document.getElementById('editModal').classList.add('hidden');
+}
+</script>
+</body>
+</html>
