@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>FlexlanceIT – Find Your Dream Job</title>
+  <meta name="description"
+    content="FlexlanceIT – The modern job portal connecting top talent with great companies across the GLOBE and beyond." />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* HERO */
+    .hero {
+      padding: 140px 0 80px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: rgba(108, 99, 255, 0.15);
+      border: 1px solid rgba(108, 99, 255, 0.3);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary-light);
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    .hero h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 .gradient-text {
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      max-width: 580px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+
+    .hero-stat {
+      text-align: center;
+    }
+
+    .hero-stat .num {
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-stat .lbl {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* SEARCH BAR */
+    .search-wrap {
+      max-width: 780px;
+      margin: 0 auto 0.5rem;
+      display: flex;
+      gap: 0;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+    }
+
+    .search-wrap input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      padding: 15px 20px;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .search-wrap input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-divider {
+      width: 1px;
+      background: var(--glass-border);
+      margin: 8px 0;
+    }
+
+    .search-wrap select {
+      background: none;
+      border: none;
+      outline: none;
+      padding: 15px 20px;
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .search-wrap select option {
+      background: var(--bg-dark);
+    }
+
+    .search-wrap .btn {
+      border-radius: 0;
+      padding: 15px 28px;
+      border: none;
+    }
+
+    /* FILTERS */
+    .filters-bar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+
+    .filter-chip {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .filter-chip:hover,
+    .filter-chip.active {
+      background: rgba(108, 99, 255, 0.2);
+      border-color: rgba(108, 99, 255, 0.4);
+      color: var(--primary-light);
+    }
+
+    /* JOB CARDS */
+    .jobs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .job-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--border-radius);
+      padding: 1.5rem;
+      transition: var(--transition);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .job-card:hover {
+      background: var(--glass-hover);
+      border-color: rgba(108, 99, 255, 0.4);
+      box-shadow: var(--shadow-glow);
+      transform: translateY(-3px);
+    }
+
+    .job-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .company-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: var(--gradient-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .job-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+      line-height: 1.3;
+    }
+
+    .company-name {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .job-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0.75rem 0;
+    }
+
+    .job-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .job-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 1rem;
+    }
+
+    .skill-tag {
+      padding: 3px 9px;
+      background: rgba(0, 212, 170, 0.1);
+      border: 1px solid rgba(0, 212, 170, 0.2);
+      border-radius: 12px;
+      font-size: 0.73rem;
+      color: var(--secondary);
+    }
+
+    .job-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .job-pay {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .job-date {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .remote-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+    }
+
+    /* FEATURES */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .feature-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--border-radius);
+      padding: 2rem;
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .feature-card:hover {
+      background: var(--glass-hover);
+      transform: translateY(-4px);
+    }
+
+    .feature-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .feature-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-card p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* NO RESULTS */
+    .no-results {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-muted);
+    }
+
+    .no-results .icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    /* MODAL DETAIL */
+    .job-detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 1.5rem;
+    }
+
+    .detail-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .detail-section h4 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.5rem;
+    }
+
+    .detail-section p,
+    .detail-section pre {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      white-space: pre-wrap;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .sidebar-info {
+      background: rgba(108, 99, 255, 0.08);
+      border: 1px solid rgba(108, 99, 255, 0.2);
+      border-radius: var(--border-radius);
+      padding: 1.25rem;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--glass-border);
+      font-size: 0.85rem;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-row .key {
+      color: var(--text-muted);
+    }
+
+    .info-row .val {
+      color: var(--text-primary);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    /* COMPANY CARDS */
+    .companies-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.25rem;}
+    .company-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--border-radius);padding:1.5rem;transition:var(--transition);cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;}
+    .company-card:hover{background:var(--glass-hover);border-color:rgba(108,99,255,0.4);box-shadow:var(--shadow-glow);transform:translateY(-3px);}
+    .company-avatar{width:60px;height:60px;border-radius:14px;background:var(--gradient-main);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800;color:white;margin-bottom:0.9rem;flex-shrink:0;}
+    .company-name-text{font-size:1rem;font-weight:700;margin-bottom:4px;color:var(--text-primary);}
+    .company-meta{font-size:0.78rem;color:var(--text-muted);margin-bottom:0.75rem;}
+    .company-tags{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;}
+    /* TASK CARDS */
+    .tasks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.25rem;}
+    .task-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--border-radius);padding:1.5rem;transition:var(--transition);cursor:pointer;}
+    .task-card:hover{background:var(--glass-hover);border-color:rgba(0,212,170,0.4);box-shadow:0 0 24px rgba(0,212,170,0.12);transform:translateY(-2px);}
+    .task-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem;}
+    .task-scope{font-size:0.9rem;font-weight:600;color:var(--text-primary);line-height:1.4;margin-bottom:0.75rem;}
+    .task-meta-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:0.75rem;}
+    .task-detail{font-size:0.78rem;color:var(--text-muted);display:flex;align-items:flex-start;gap:5px;margin-bottom:4px;}
+    .task-detail strong{color:var(--text-secondary);min-width:70px;flex-shrink:0;}
+    .task-cf{font-size:0.74rem;background:rgba(108,99,255,0.08);border:1px solid rgba(108,99,255,0.2);border-radius:6px;padding:3px 8px;color:var(--primary-light);}
+    @media(max-width:768px){.features-grid{grid-template-columns:1fr;}.job-detail-grid{grid-template-columns:1fr;}.tasks-grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+
+<body>
+  <div class="bg-mesh">
+    <div class="bg-orb"></div>
+  </div>
+
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <div class="nav-logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="white" stroke-width="1.2" opacity="0.9"/><ellipse cx="12" cy="12" rx="4.5" ry="10" stroke="white" stroke-width="0.9" opacity="0.65"/><line x1="2" y1="12" x2="22" y2="12" stroke="white" stroke-width="0.9" opacity="0.55"/><path d="M3.5 7.5 Q12 6 20.5 7.5" stroke="white" stroke-width="0.8" opacity="0.45" fill="none"/><path d="M3.5 16.5 Q12 18 20.5 16.5" stroke="white" stroke-width="0.8" opacity="0.45" fill="none"/><circle cx="12" cy="2" r="1.8" fill="white"/><circle cx="21" cy="7.5" r="1.8" fill="white"/><circle cx="21" cy="16.5" r="1.8" fill="white"/><circle cx="12" cy="22" r="1.8" fill="white"/><circle cx="3" cy="16.5" r="1.8" fill="white"/><circle cx="3" cy="7.5" r="1.8" fill="white"/><line x1="12" y1="2" x2="21" y2="7.5" stroke="white" stroke-width="0.8" opacity="0.85"/><line x1="21" y1="7.5" x2="21" y2="16.5" stroke="white" stroke-width="0.8" opacity="0.85"/><line x1="21" y1="16.5" x2="12" y2="22" stroke="white" stroke-width="0.8" opacity="0.85"/><line x1="12" y1="22" x2="3" y2="16.5" stroke="white" stroke-width="0.8" opacity="0.85"/><line x1="3" y1="16.5" x2="3" y2="7.5" stroke="white" stroke-width="0.8" opacity="0.85"/><line x1="3" y1="7.5" x2="12" y2="2" stroke="white" stroke-width="0.8" opacity="0.85"/></svg></div>
+      <span class="nav-brand-text">FlexlanceIT</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#find-jobs" class="active">Find Jobs</a></li>
+      <li id="nav-find-tasks"><a href="#find-tasks">📌 Find Tasks</a></li>
+      <li><a href="#find-companies">Find Companies</a></li>
+      <li id="nav-find-candidates"><a href="#find-companies">Find Candidates</a></li>
+    </ul>
+    <div class="nav-actions" id="nav-actions"></div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-eyebrow">🚀 Trusted by 10,000+ professionals</div>
+      <h1>Find Your Next <span class="gradient-text">Dream Job</span><br />in Minutes</h1>
+      <p>Connect with top employers across the UK. Browse thousands of jobs in tech, finance, healthcare and more —
+        updated daily.</p>
+
+      <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="Job title, skills, or keywords…" />
+        <div class="search-divider"></div>
+        <select id="locationFilter">
+          <option value="">All Locations</option>
+          <option>London</option>
+          <option>Manchester</option>
+          <option>Birmingham</option>
+          <option>Leeds</option>
+          <option>Edinburgh</option>
+          <option>Bristol</option>
+          <option>Liverpool</option>
+          <option>Glasgow</option>
+          <option>Remote</option>
+        </select>
+        <button class="btn btn-primary" onclick="filterJobs()">🔍 Search</button>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="num" id="totalJobs">0</div>
+          <div class="lbl">Live Jobs</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">500+</div>
+          <div class="lbl">Companies</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">98%</div>
+          <div class="lbl">Success Rate</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">48h</div>
+          <div class="lbl">Avg Response</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how-it-works">
+    <div class="container" style="text-align:center">
+      <h2 class="section-title">How <span
+          style="background:var(--gradient-main);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">FlexlanceIT</span>
+        Works</h2>
+      <p class="section-subtitle">Three simple steps to your next career move</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <span class="feature-icon">👤</span>
+          <h3>Create Your Profile</h3>
+          <p>Build a comprehensive profile with your skills, experience, CV, and work preferences. Upload your LinkedIn
+            or portfolio links.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🔍</span>
+          <h3>Discover Jobs</h3>
+          <p>Browse thousands of curated jobs filtered by type, location, and skills. Get matched with roles that suit
+            you.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🚀</span>
+          <h3>Apply &amp; Get Hired</h3>
+          <p>Apply in one click using your profile. Employers see your full profile and reach out directly. Land your
+            dream job!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOB LISTINGS -->
+  <section class="section" id="find-jobs" style="padding-top:0">
+    <div class="container">
+      <div
+        style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <h2 class="section-title" style="margin-bottom:0">Latest <span
+              style="background:var(--gradient-main);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Opportunities</span>
+          </h2>
+          <p style="color:var(--text-muted);font-size:0.85rem;margin-top:4px;" id="resultsCount">Loading jobs…</p>
+        </div>
+        <div class="filters-bar" style="margin:0">
+          <span class="filter-chip active" data-type="">All Types</span>
+          <span class="filter-chip" data-type="Full Time">Full Time</span>
+          <span class="filter-chip" data-type="Part Time">Part Time</span>
+          <span class="filter-chip" data-type="Freelance">Freelance</span>
+          <span class="filter-chip" data-type="Contract">Contract</span>
+        </div>
+      </div>
+      <div class="jobs-grid" id="jobsGrid"></div>
+    </div>
+  </section>
+
+  <!-- FIND COMPANIES -->
+  <section class="section" id="find-companies">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:2rem;">
+        <h2 class="section-title">Find <span style="background:var(--gradient-main);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Companies</span></h2>
+        <p class="section-subtitle">Explore top employers actively hiring on FlexlanceIT</p>
+      </div>
+      <div class="companies-grid" id="companiesGrid"></div>
+    </div>
+  </section>
+
+  <!-- FIND TASKS -->
+  <section class="section" id="find-tasks">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:2rem;">
+        <h2 class="section-title">Find <span style="background:var(--gradient-main);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Tasks</span></h2>
+        <p class="section-subtitle">Short-term tasks and on-site interventions posted by employers</p>
+      </div>
+      <div id="tasksGrid" class="tasks-grid"></div>
+    </div>
+  </section>
+
+  <!-- JOB DETAIL MODAL -->
+  <div class="modal-overlay hidden" id="jobModal">
+    <div class="modal modal-lg" style="max-width:860px;">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="company-logo" id="modalLogo"></div>
+          <div>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <p style="color:var(--text-secondary);font-size:0.88rem;" id="modalCompany"></p>
+          </div>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="job-detail-grid">
+        <div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.25rem;" id="modalBadges"></div>
+          <div class="detail-section">
+            <h4>Job Description</h4>
+            <pre id="modalDesc"></pre>
+          </div>
+          <div class="detail-section">
+            <h4>Skills Required</h4>
+            <div id="modalSkills" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          </div>
+          <div class="detail-section" id="modalAuthRow">
+            <h4>Work Authorization</h4>
+            <p id="modalAuth"></p>
+          </div>
+          <div id="applySection" style="margin-top:1.5rem;"></div>
+        </div>
+        <div>
+          <div class="sidebar-info">
+            <div class="info-row"><span class="key">📍 Location</span><span class="val" id="sideLocation"></span></div>
+            <div class="info-row"><span class="key">💼 Job Type</span><span class="val" id="sideType"></span></div>
+            <div class="info-row"><span class="key">💰 Pay</span><span class="val" id="sidePay"></span></div>
+            <div class="info-row"><span class="key">⏱ Pay Rate</span><span class="val" id="sideRate"></span></div>
+            <div class="info-row"><span class="key">📅 Duration</span><span class="val" id="sideDuration"></span></div>
+            <div class="info-row"><span class="key">🧑‍💼 Positions</span><span class="val" id="sidePositions"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer
+    style="text-align:center;padding:2rem;color:var(--text-muted);font-size:0.82rem;position:relative;z-index:1;border-top:1px solid var(--glass-border);">
+    © 2025 FlexlanceIT. Inspired by LinkedIn, Indeed, CV Library.
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    let allJobs = [], activeType = '', currentJobId = null;
+
+    function loadJobs() {
+      allJobs = DB.getJobs();
+      document.getElementById('totalJobs').textContent = allJobs.length + '+';
+      filterJobs();
+    }
+
+    function filterJobs() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const loc = (document.getElementById('locationFilter').value || '').toLowerCase();
+      let filtered = allJobs.filter(j => {
+        const matchQ = !q || j.positionTitle.toLowerCase().includes(q) ||
+          (j.skills || []).some(s => s.toLowerCase().includes(q)) ||
+          (j.description || '').toLowerCase().includes(q) ||
+          (j.employerName || '').toLowerCase().includes(q);
+        const matchLoc = !loc || (j.locations || []).some(l => (l.city || '').toLowerCase().includes(loc)) || (loc === 'remote' && j.remote);
+        const matchType = !activeType || j.jobType === activeType;
+        return matchQ && matchLoc && matchType;
+      });
+      renderJobs(filtered);
+    }
+
+    document.getElementById('searchInput').addEventListener('keyup', e => { if (e.key === 'Enter') filterJobs(); });
+
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeType = chip.dataset.type;
+        filterJobs();
+      });
+    });
+
+    function renderJobs(jobs) {
+      const grid = document.getElementById('jobsGrid');
+      document.getElementById('resultsCount').textContent = `${jobs.length} job${jobs.length !== 1 ? 's' : ''} found`;
+      if (!jobs.length) {
+        grid.innerHTML = `<div class="no-results" style="grid-column:1/-1"><span class="icon">🔍</span><h3>No jobs found</h3><p>Try different keywords or filters.</p></div>`;
+        return;
+      }
+      grid.innerHTML = jobs.map(job => {
+        const locs = (job.locations || []).map(l => l.city).join(', ') || 'Remote';
+        const skills = (job.skills || []).slice(0, 4).map(s => `<span class="skill-tag">${s}</span>`).join('');
+        const logo = job.employerName ? job.employerName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() : 'CO';
+        return `
+    <div class="job-card" onclick="openJob('${job.id}')">
+      ${job.remote ? `<span class="remote-badge badge badge-success">Remote</span>` : ''}
+      <div class="job-card-header">
+        <div>
+          <div class="job-title">${job.positionTitle}</div>
+          <div class="company-name">${job.employerName || 'Company'}</div>
+        </div>
+        <div class="company-logo">${logo}</div>
+      </div>
+      <div class="job-meta">
+        <span class="badge ${UI.jobTypeBadge(job.jobType)}">${job.jobType}</span>
+        <span class="badge badge-ghost">📍 ${locs}</span>
+        <span class="badge badge-ghost">💰 ${job.payAmount || 'Competitive'}</span>
+      </div>
+      <p class="job-desc">${UI.truncate(job.description, 110)}</p>
+      <div class="job-skills">${skills}${(job.skills || []).length > 4 ? `<span class="skill-tag">+${job.skills.length - 4}</span>` : ''}</div>
+      <div class="job-footer">
+        <span class="job-pay">${job.payAmount || 'Competitive'}</span>
+        <span class="job-date">${UI.timeAgo(job.postedAt)}</span>
+      </div>
+    </div>`;
+      }).join('');
+    }
+
+    function openJob(id) {
+      const job = DB.getJobById(id);
+      if (!job) return;
+      currentJobId = id;
+      const locs = (job.locations || []).map(l => `${l.city}, ${l.country}`).join(' | ') || 'Remote';
+      const logo = job.employerName ? job.employerName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() : 'CO';
+      document.getElementById('modalLogo').textContent = logo;
+      document.getElementById('modalTitle').textContent = job.positionTitle;
+      document.getElementById('modalCompany').textContent = job.employerName;
+      document.getElementById('modalDesc').textContent = job.description;
+      document.getElementById('modalAuth').textContent = job.workAuthorization || 'Not specified';
+      document.getElementById('sideLocation').textContent = locs;
+      document.getElementById('sideType').textContent = job.jobType;
+      document.getElementById('sidePay').textContent = job.payAmount || 'Competitive';
+      document.getElementById('sideRate').textContent = job.payRateType;
+      document.getElementById('sideDuration').textContent = job.duration || 'Ongoing';
+      document.getElementById('sidePositions').textContent = job.numPositions || 1;
+      document.getElementById('modalBadges').innerHTML = `
+    <span class="badge ${UI.jobTypeBadge(job.jobType)}">${job.jobType}</span>
+    ${job.remote ? '<span class="badge badge-success">Remote</span>' : ''}
+    <span class="badge badge-ghost">${job.payRateType}</span>`;
+      document.getElementById('modalSkills').innerHTML = (job.skills || []).map(s => `<span class="skill-tag">${s}</span>`).join('');
+      // Apply button
+      const user = DB.currentUser();
+      const applySection = document.getElementById('applySection');
+      if (!user) {
+        applySection.innerHTML = `<a href="login.html" class="btn btn-primary btn-lg btn-block">Sign In to Apply</a>`;
+      } else if (user.role === 'employer') {
+        applySection.innerHTML = `<div class="alert alert-info">You are logged in as an employer.</div>`;
+      } else if (DB.hasApplied(user.id, id)) {
+        applySection.innerHTML = `<div class="alert alert-success">✓ You have already applied to this job.</div>`;
+      } else {
+        applySection.innerHTML = `<button class="btn btn-primary btn-lg btn-block" onclick="applyJob()">🚀 Apply Now</button>`;
+      }
+      document.getElementById('jobModal').classList.remove('hidden');
+    }
+
+    function applyJob() {
+      const user = DB.currentUser();
+      if (!user) { window.location.href = 'login.html'; return; }
+      DB.addApplication({ userId: user.id, jobId: currentJobId, jobTitle: DB.getJobById(currentJobId)?.positionTitle });
+      UI.toast('Application submitted successfully! 🎉', 'success');
+      document.getElementById('applySection').innerHTML = `<div class="alert alert-success">✓ Application submitted!</div>`;
+    }
+
+    function closeModal() { document.getElementById('jobModal').classList.add('hidden'); }
+    document.getElementById('jobModal').addEventListener('click', e => { if (e.target === document.getElementById('jobModal')) closeModal(); });
+
+    function renderCompanies() {
+      const jobs = DB.getJobs();
+      // Build unique company map
+      const companyMap = {};
+      jobs.forEach(j => {
+        const name = j.employerName || 'Unknown';
+        if (!companyMap[name]) {
+          companyMap[name] = { name, jobs: 0, types: new Set(), locations: new Set() };
+        }
+        companyMap[name].jobs++;
+        if (j.jobType) companyMap[name].types.add(j.jobType);
+        (j.locations||[]).forEach(l => { if (l.city) companyMap[name].locations.add(l.city); });
+      });
+      const grid = document.getElementById('companiesGrid');
+      const companies = Object.values(companyMap);
+      if (!companies.length) {
+        grid.innerHTML = `<div class="no-results" style="grid-column:1/-1"><span class="icon">🏢</span><p>No companies yet.</p></div>`;
+        return;
+      }
+      grid.innerHTML = companies.map(c => {
+        const initials = c.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+        const locs = [...c.locations].slice(0,3).join(', ') || 'Remote';
+        const types = [...c.types].map(t => `<span class="skill-tag">${t}</span>`).join('');
+        return `<div class="company-card" onclick="filterByCompany('${c.name.replace(/'/g,"\\'")}')"
+          title="View ${c.name} jobs">
+          <div class="company-avatar">${initials}</div>
+          <div class="company-name-text">${c.name}</div>
+          <div class="company-meta">📍 ${locs} &nbsp;·&nbsp; 💼 ${c.jobs} open job${c.jobs!==1?'s':''}</div>
+          <div class="company-tags">${types}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function filterByCompany(name) {
+      document.getElementById('searchInput').value = name;
+      filterJobs();
+      document.getElementById('find-jobs').scrollIntoView({behavior:'smooth'});
+    }
+
+    loadJobs();
+    renderCompanies();
+    renderTasks();
+
+    // Role-based nav visibility
+    const _u = DB.currentUser();
+    if (_u && _u.role === 'jobseeker') {
+      // Jobseekers don't need Find Candidates
+      const _fc = document.getElementById('nav-find-candidates');
+      if (_fc) _fc.style.display = 'none';
+    }
+    if (_u && _u.role === 'employer') {
+      // Employers don't need Find Tasks (they post tasks)
+      const _ft = document.getElementById('nav-find-tasks');
+      if (_ft) _ft.style.display = 'none';
+    }
+
+    function renderTasks() {
+      const tasks = JSON.parse(localStorage.getItem('fi_tasks') || '[]');
+      const grid  = document.getElementById('tasksGrid');
+      if (!tasks.length) {
+        grid.innerHTML = `<div class="no-results" style="grid-column:1/-1"><span class="icon">📌</span><h3>No tasks yet</h3><p>Employers haven't posted any tasks yet.</p></div>`;
+        return;
+      }
+      grid.innerHTML = tasks.map(t => {
+        const dt = t.dateTime ? new Date(t.dateTime).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}) : 'TBC';
+        const cfTags = (t.customFields||[]).slice(0,3).map(cf =>
+          `<span class="task-cf" title="${cf.value}">${cf.label}</span>`).join('');
+        const scope = t.scope.length > 120 ? t.scope.slice(0,120)+'\u2026' : t.scope;
+        return `<div class="task-card">
+          <div class="task-card-header">
+            <span class="badge badge-primary" style="font-size:0.7rem">📌 Task</span>
+            <span style="font-size:0.72rem;color:var(--text-muted)">${UI.timeAgo(t.postedAt)}</span>
+          </div>
+          <div class="task-scope">${scope}</div>
+          <div class="task-detail"><strong>📅 When:</strong><span>${dt}</span></div>
+          <div class="task-detail"><strong>📍 Where:</strong><span>${t.address || 'TBC'}</span></div>
+          ${t.equipment ? `<div class="task-detail"><strong>⚙️ Equip:</strong><span>${t.equipment.slice(0,80)}</span></div>` : ''}
+          ${t.tools    ? `<div class="task-detail"><strong>🔧 Tools:</strong><span>${t.tools.slice(0,80)}</span></div>` : ''}
+          ${cfTags ? `<div class="task-meta-row" style="margin-top:8px">${cfTags}</div>` : ''}
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.9rem;border-top:1px solid var(--glass-border);padding-top:0.75rem;">
+            <span style="font-size:0.78rem;color:var(--text-muted)">🏢 ${t.employerName||'Employer'}</span>
+            ${DB.currentUser()&&DB.currentUser().role==='jobseeker'
+              ? `<button class="btn btn-primary btn-sm" onclick="expressInterest('${t.id}')" style="font-size:0.78rem">🚀 Express Interest</button>`
+              : `<a href="login.html" class="btn btn-ghost btn-sm" style="font-size:0.78rem">Sign in to apply</a>`
+            }
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function expressInterest(taskId) {
+      const u = DB.currentUser();
+      if (!u) { window.location.href = 'login.html'; return; }
+      const interested = JSON.parse(localStorage.getItem('fi_task_interest')||'[]');
+      if (interested.some(i => i.taskId===taskId && i.userId===u.id)) {
+        UI.toast('You already expressed interest in this task.','info'); return;
+      }
+      interested.push({ taskId, userId: u.id, at: new Date().toISOString() });
+      localStorage.setItem('fi_task_interest', JSON.stringify(interested));
+      UI.toast('Interest registered! The employer will be in touch. 🎉','success');
+      renderTasks();
+    }
+  </script>
+</body>
+
+</html>

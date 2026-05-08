@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Create Account – FlexlanceIT</title>
+<link rel="stylesheet" href="styles.css"/>
+<style>
+.auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:100px 1rem 2rem;position:relative;z-index:1;}
+.auth-card{width:100%;max-width:620px;background:rgba(13,17,38,0.92);border:1px solid var(--glass-border);border-radius:var(--border-radius-xl);padding:2.5rem;backdrop-filter:blur(24px);}
+.auth-logo{text-align:center;margin-bottom:1.75rem;}
+.auth-logo h1{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:0.25rem;}
+.role-toggle{display:flex;gap:1rem;margin-bottom:1.75rem;}
+.role-btn{flex:1;padding:14px;border-radius:var(--border-radius);border:1px solid var(--glass-border);background:var(--glass);cursor:pointer;text-align:center;transition:var(--transition);font-family:'Inter',sans-serif;}
+.role-btn .icon{font-size:1.6rem;display:block;margin-bottom:6px;}
+.role-btn .label{font-size:0.85rem;font-weight:600;color:var(--text-secondary);}
+.role-btn.active{border-color:var(--primary);background:rgba(108,99,255,0.15);}
+.role-btn.active .label{color:var(--primary-light);}
+.step-indicator{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:1.75rem;}
+.step{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;border:2px solid var(--glass-border);color:var(--text-muted);transition:var(--transition);}
+.step.active{border-color:var(--primary);background:rgba(108,99,255,0.2);color:var(--primary-light);}
+.step.done{border-color:var(--secondary);background:rgba(0,212,170,0.2);color:var(--secondary);}
+.step-line{flex:1;height:1px;background:var(--glass-border);max-width:60px;}
+.form-step{display:none;}.form-step.active{display:block;}
+.password-strength{margin-top:6px;height:4px;border-radius:2px;background:var(--glass-border);overflow:hidden;}
+.strength-bar{height:100%;border-radius:2px;transition:var(--transition);width:0;}
+.auth-footer{text-align:center;margin-top:1.5rem;font-size:0.88rem;color:var(--text-muted);}
+.auth-footer a{color:var(--primary-light);text-decoration:none;font-weight:600;}
+</style>
+</head>
+<body>
+<div class="bg-mesh"><div class="bg-orb"></div></div>
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <div class="nav-logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="white" stroke-width="1.2" opacity="0.9"/><ellipse cx="12" cy="12" rx="4.5" ry="10" stroke="white" stroke-width="0.9" opacity="0.65"/><line x1="2" y1="12" x2="22" y2="12" stroke="white" stroke-width="0.9" opacity="0.55"/><path d="M3.5 7.5 Q12 6 20.5 7.5" stroke="white" stroke-width="0.8" opacity="0.45" fill="none"/><path d="M3.5 16.5 Q12 18 20.5 16.5" stroke="white" stroke-width="0.8" opacity="0.45" fill="none"/><circle cx="12" cy="2" r="1.8" fill="white"/><circle cx="21" cy="7.5" r="1.8" fill="white"/><circle cx="21" cy="16.5" r="1.8" fill="white"/><circle cx="12" cy="22" r="1.8" fill="white"/><circle cx="3" cy="16.5" r="1.8" fill="white"/><circle cx="3" cy="7.5" r="1.8" fill="white"/><line x1="12" y1="2" x2="21" y2="7.5" stroke="white" stroke-width="0.8" opacity="0.85"/><line x1="21" y1="7.5" x2="21" y2="16.5" stroke="white" stroke-width="0.8" opacity="0.85"/><line x1="21" y1="16.5" x2="12" y2="22" stroke="white" stroke-width="0.8" opacity="0.85"/><line x1="12" y1="22" x2="3" y2="16.5" stroke="white" stroke-width="0.8" opacity="0.85"/><line x1="3" y1="16.5" x2="3" y2="7.5" stroke="white" stroke-width="0.8" opacity="0.85"/><line x1="3" y1="7.5" x2="12" y2="2" stroke="white" stroke-width="0.8" opacity="0.85"/></svg></div>
+    <span class="nav-brand-text">FlexlanceIT</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html#find-jobs">Find Jobs</a></li>
+    <li><a href="index.html#find-companies">Find Companies</a></li>
+    <li><a href="index.html#find-companies">Find Candidates</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="login.html" class="btn btn-ghost btn-sm">Sign In</a>
+  </div>
+</nav>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h1>Create Your Account</h1>
+      <p style="color:var(--text-secondary);font-size:0.9rem;">Join thousands of professionals on FlexlanceIT</p>
+    </div>
+
+    <!-- Role Select -->
+    <div class="role-toggle">
+      <div class="role-btn active" id="roleJobseeker" onclick="setRole('jobseeker')">
+        <span class="icon">🧑‍💼</span>
+        <span class="label">I'm a Job Seeker</span>
+      </div>
+      <div class="role-btn" id="roleEmployer" onclick="setRole('employer')">
+        <span class="icon">🏢</span>
+        <span class="label">I'm an Employer</span>
+      </div>
+    </div>
+
+    <!-- Step indicator: only shown for job seekers -->
+    <div class="step-indicator" id="stepIndicator">
+      <div class="step active" id="step1">1</div>
+      <div class="step-line"></div>
+      <div class="step" id="step2">2</div>
+      <div class="step-line"></div>
+      <div class="step" id="step3">3</div>
+    </div>
+
+    <div id="alertBox"></div>
+
+    <form id="regForm" novalidate>
+      <!-- STEP 1: Basic Info -->
+      <div class="form-step active" id="formStep1">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name <span>*</span></label>
+            <input type="text" id="firstName" class="form-control" placeholder="John"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name <span>*</span></label>
+            <input type="text" id="lastName" class="form-control" placeholder="Smith"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address <span>*</span></label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">✉</span>
+            <input type="email" id="email" class="form-control" placeholder="you@example.com"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password <span>*</span></label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="password" class="form-control" placeholder="Min. 8 characters" oninput="checkStrength(this.value)"/>
+          </div>
+          <div class="password-strength"><div class="strength-bar" id="strengthBar"></div></div>
+          <p style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;" id="strengthLabel">Enter a password</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password <span>*</span></label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="confirmPassword" class="form-control" placeholder="Repeat password"/>
+          </div>
+        </div>
+        <!-- Employer-only field -->
+        <div class="form-group" id="companyGroup" style="display:none">
+          <label class="form-label">Company Name <span>*</span></label>
+          <input type="text" id="companyName" class="form-control" placeholder="Acme Ltd"/>
+        </div>
+        <button type="button" class="btn btn-primary btn-block btn-lg" id="step1Btn" onclick="nextStep(1)">Continue →</button>
+      </div>
+
+      <!-- STEP 2: Contact & Personal -->
+      <div class="form-step" id="formStep2">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input type="tel" id="phone" class="form-control" placeholder="+44 7700 000000"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date of Birth</label>
+            <input type="date" id="dob" class="form-control"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Gender</label>
+            <select id="gender" class="form-control">
+              <option value="">Prefer not to say</option>
+              <option>Male</option><option>Female</option>
+              <option>Non-binary</option><option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Current Position</label>
+            <input type="text" id="currentPosition" class="form-control" placeholder="e.g. Junior Developer"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Country <span>*</span></label>
+            <select id="country" class="form-control"></select>
+            <input type="text" id="country-custom" class="form-control"
+              placeholder="Enter your country…" style="display:none;margin-top:8px;"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">City</label>
+            <select id="city" class="form-control"></select>
+            <input type="text" id="city-custom" class="form-control"
+              placeholder="Enter your city…" style="display:none;margin-top:8px;"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Work Authorization (UK)</label>
+          <select id="workAuth" class="form-control">
+            <option value="">Select authorization status</option>
+            <option>UK Citizen / Settled Status</option>
+            <option>EU Settled Status</option>
+            <option>Skilled Worker Visa</option>
+            <option>Graduate Visa</option>
+            <option>Student Visa (limited hours)</option>
+            <option>Require Sponsorship</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:1rem;">
+          <button type="button" class="btn btn-ghost btn-block" onclick="prevStep(2)">← Back</button>
+          <button type="button" class="btn btn-primary btn-block btn-lg" onclick="nextStep(2)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Professional -->
+      <div class="form-step" id="formStep3">
+        <div class="form-group">
+          <label class="form-label">Skills</label>
+          <div class="tags-input-wrap" id="skillsWrap">
+            <input type="text" id="skillsTagInput" class="tags-input" placeholder="Type skill & press Enter…"/>
+          </div>
+          <input type="hidden" id="skills"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Salary Expectation</label>
+            <input type="text" id="salaryExpect" class="form-control" placeholder="e.g. £45,000 – £60,000"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Experience Level</label>
+            <select id="experience" class="form-control">
+              <option value="">Select level</option>
+              <option>Entry Level (0-1 yrs)</option>
+              <option>Junior (1-3 yrs)</option>
+              <option>Mid-Level (3-5 yrs)</option>
+              <option>Senior (5-8 yrs)</option>
+              <option>Lead / Principal (8+ yrs)</option>
+              <option>Executive</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Languages</label>
+          <div class="tags-input-wrap" id="langsWrap">
+            <input type="text" id="langsTagInput" class="tags-input" placeholder="e.g. English, French…"/>
+          </div>
+          <input type="hidden" id="languages"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Education</label>
+          <textarea id="education" class="form-control" placeholder="e.g. BSc Computer Science, University of Manchester, 2020" style="min-height:80px;"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">LinkedIn URL</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon" style="font-size:0.8rem;left:10px;">in</span>
+            <input type="url" id="linkedin" class="form-control" placeholder="https://linkedin.com/in/yourname"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Portfolio / Website</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🌐</span>
+            <input type="url" id="portfolio" class="form-control" placeholder="https://yourportfolio.com"/>
+          </div>
+        </div>
+        <div style="display:flex;gap:1rem;">
+          <button type="button" class="btn btn-ghost btn-block" onclick="prevStep(3)">← Back</button>
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="submitBtn">Create Account 🚀</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="login.html">Sign in</a>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="location-data.js"></script>
+<script>
+UI.redirectIfLoggedIn();
+let selectedRole = 'jobseeker';
+let currentStep = 1;
+let skillsCtrl, langsCtrl, locationCtrl;
+
+document.addEventListener('DOMContentLoaded', () => {
+  skillsCtrl  = initTagsInput('skillsWrap','skillsTagInput','skills');
+  langsCtrl   = initTagsInput('langsWrap','langsTagInput','languages');
+  locationCtrl = initLocationSelects('country','city','country-custom','city-custom');
+});
+
+function setRole(role) {
+  selectedRole = role;
+  document.getElementById('roleJobseeker').classList.toggle('active', role==='jobseeker');
+  document.getElementById('roleEmployer').classList.toggle('active', role==='employer');
+  document.getElementById('companyGroup').style.display = role==='employer' ? 'block' : 'none';
+  // Employer: single-step flow
+  const isEmployer = role === 'employer';
+  document.getElementById('stepIndicator').style.display = isEmployer ? 'none' : 'flex';
+  document.getElementById('step1Btn').textContent = isEmployer ? 'Create Account 🚀' : 'Continue →';
+  // Reset to step 1 if switching roles mid-flow
+  if (currentStep > 1) { currentStep = 1; updateStepUI(1); }
+}
+
+function showAlert(msg, type='error') {
+  document.getElementById('alertBox').innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+  setTimeout(()=>document.getElementById('alertBox').innerHTML='', 4000);
+}
+
+function updateStepUI(step) {
+  for (let i=1;i<=3;i++) {
+    document.getElementById('formStep'+i).classList.toggle('active', i===step);
+    const el = document.getElementById('step'+i);
+    el.classList.remove('active','done');
+    if (i===step) el.classList.add('active');
+    else if (i<step) el.classList.add('done');
+  }
+}
+
+function nextStep(from) {
+  if (from===1) {
+    const fn=document.getElementById('firstName').value.trim();
+    const ln=document.getElementById('lastName').value.trim();
+    const em=document.getElementById('email').value.trim();
+    const pw=document.getElementById('password').value;
+    const cpw=document.getElementById('confirmPassword').value;
+    if (!fn||!ln||!em||!pw) { showAlert('Please fill in all required fields.'); return; }
+    if (!UI.isValidEmail(em)) { showAlert('Please enter a valid email.'); return; }
+    if (pw.length<8) { showAlert('Password must be at least 8 characters.'); return; }
+    if (pw!==cpw) { showAlert('Passwords do not match.'); return; }
+    if (DB.getUserByEmail(em)) { showAlert('An account with this email already exists.'); return; }
+    if (selectedRole==='employer' && !document.getElementById('companyName').value.trim()) {
+      showAlert('Please enter your company name.'); return;
+    }
+    // Employer skips steps 2 & 3 — create account immediately
+    if (selectedRole === 'employer') { employerSubmit(); return; }
+  }
+  if (from===2) {
+    const country = locationCtrl.getCountry();
+    if (!country) { showAlert('Please select or enter your country.'); return; }
+  }
+  currentStep = from+1;
+  updateStepUI(currentStep);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function employerSubmit() {
+  const btn = document.getElementById('step1Btn');
+  UI.setLoading(btn, true);
+  await new Promise(r => setTimeout(r, 600));
+  const user = {
+    role: 'employer',
+    firstName: document.getElementById('firstName').value.trim(),
+    lastName:  document.getElementById('lastName').value.trim(),
+    email:     document.getElementById('email').value.trim().toLowerCase(),
+    password:  document.getElementById('password').value,
+    companyName: document.getElementById('companyName').value.trim(),
+    profilePhoto: '', cv: null, about: '',
+    phone:'', dob:'', gender:'', city:'', country:'',
+    skills:[], languages:[], education:'', linkedin:'', portfolio:'',
+  };
+  const saved = DB.addUser(user);
+  DB.setSession(saved);
+  UI.toast(`Welcome to FlexlanceIT, ${saved.firstName}! 🎉`, 'success');
+  setTimeout(() => window.location.href = 'employer-dashboard.html', 800);
+}
+
+function prevStep(from) {
+  currentStep = from-1;
+  updateStepUI(currentStep);
+}
+
+function checkStrength(val) {
+  const bar=document.getElementById('strengthBar');
+  const lbl=document.getElementById('strengthLabel');
+  let score=0;
+  if(val.length>=8) score++;
+  if(/[A-Z]/.test(val)) score++;
+  if(/[0-9]/.test(val)) score++;
+  if(/[^A-Za-z0-9]/.test(val)) score++;
+  const colors=['#ff6584','#ffd166','#60d0a0','#00d4aa'];
+  const labels=['Weak','Fair','Good','Strong'];
+  bar.style.width=(score*25)+'%';
+  bar.style.background=colors[score-1]||'var(--glass-border)';
+  lbl.textContent=score?labels[score-1]:'Enter a password';
+}
+
+document.getElementById('regForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  UI.setLoading(btn, true);
+  await new Promise(r=>setTimeout(r,700));
+
+  const user = {
+    role: selectedRole,
+    firstName: document.getElementById('firstName').value.trim(),
+    lastName: document.getElementById('lastName').value.trim(),
+    email: document.getElementById('email').value.trim().toLowerCase(),
+    password: document.getElementById('password').value,
+    phone: document.getElementById('phone').value.trim(),
+    dob: document.getElementById('dob').value,
+    gender: document.getElementById('gender').value,
+    currentPosition: document.getElementById('currentPosition').value.trim(),
+    city: locationCtrl.getCity(),
+    country: locationCtrl.getCountry(),
+    workAuth: document.getElementById('workAuth').value,
+    skills: document.getElementById('skills').value.split(',').filter(Boolean),
+    salaryExpect: document.getElementById('salaryExpect').value.trim(),
+    experience: document.getElementById('experience').value,
+    languages: document.getElementById('languages').value.split(',').filter(Boolean),
+    education: document.getElementById('education').value.trim(),
+    linkedin: document.getElementById('linkedin').value.trim(),
+    portfolio: document.getElementById('portfolio').value.trim(),
+    companyName: document.getElementById('companyName').value.trim(),
+    profilePhoto: '',
+    cv: null,
+    about: '',
+  };
+
+  const saved = DB.addUser(user);
+  DB.setSession(saved);
+  UI.toast(`Welcome to FlexlanceIT, ${saved.firstName}! 🎉`, 'success');
+  setTimeout(() => {
+    window.location.href = saved.role==='employer' ? 'employer-dashboard.html' : 'profile.html';
+  }, 800);
+});
+</script>
+</body>
+</html>
